@@ -239,21 +239,21 @@
         <div class="summary-icon">📍</div>
         <div>
           <div class="summary-label">Spot</div>
-          <div class="summary-value" id="summary-venue">—</div>
+          <div class="summary-value" id="summary-venue"></div>
         </div>
       </div>
       <div class="summary-row">
         <div class="summary-icon">📅</div>
         <div>
           <div class="summary-label">Date</div>
-          <div class="summary-value" id="summary-date">—</div>
+          <div class="summary-value" id="summary-date"></div>
         </div>
       </div>
       <div class="summary-row">
         <div class="summary-icon">🕖</div>
         <div>
           <div class="summary-label">Time</div>
-          <div class="summary-value" id="summary-time">—</div>
+          <div class="summary-value" id="summary-time"></div>
         </div>
       </div>
     </div>
@@ -398,7 +398,7 @@
     }
 
     function shareWithFriend() {
-      const text = `${venue.name || 'Our date'} — ${slot.day || ''} ${slot.date || ''} at ${slot.time || ''}`;
+      const text = `${venue.name || 'Our date'}, ${slot.day || ''} ${slot.date || ''} at ${slot.time || ''}`;
       if (navigator.share) {
         navigator.share({ title: "It's a date!", text, url: window.location.href });
       } else {

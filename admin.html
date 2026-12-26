@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Admin — pickourdate</title>
+<title>Admin | pickourdate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
@@ -534,23 +534,23 @@
 
   <div class="stats-bar">
     <div class="stat">
-      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-value" id="stat-total"></div>
       <div class="stat-label">Total Pages</div>
     </div>
     <div class="stat">
-      <div class="stat-value green" id="stat-confirmed">—</div>
+      <div class="stat-value green" id="stat-confirmed"></div>
       <div class="stat-label">Confirmed</div>
     </div>
     <div class="stat">
-      <div class="stat-value yellow" id="stat-pending">—</div>
+      <div class="stat-value yellow" id="stat-pending"></div>
       <div class="stat-label">Pending</div>
     </div>
     <div class="stat">
-      <div class="stat-value" id="stat-users">—</div>
+      <div class="stat-value" id="stat-users"></div>
       <div class="stat-label">Unique Creators</div>
     </div>
     <div class="stat">
-      <div class="stat-value accent" id="stat-deleted">—</div>
+      <div class="stat-value accent" id="stat-deleted"></div>
       <div class="stat-label">Deleted</div>
     </div>
   </div>
@@ -744,13 +744,13 @@ function applyFilters() {
 }
 
   function getVenueName(v) {
-  if (!v) return '—';
+  if (!v) return 'Not set';
   if (typeof v === 'string') return v;
   return v.name || v.address || JSON.stringify(v);
 }
 
 function getSlotLabel(s) {
-  if (!s) return '—';
+  if (!s) return 'Not set';
   if (typeof s === 'string') return s;
   if (s.day && s.date && s.time) return `${s.day}, ${s.date} @ ${s.time}`;
   return s.label || s.date || s.time || JSON.stringify(s);
@@ -773,10 +773,10 @@ function renderTable(rows) {
     const status   = deleted ? 'deleted' : expired ? 'expired' : (r.status || 'pending');
     const pill     = `<span class="pill pill-${status}">${status}</span>`;
     const venueCount = Array.isArray(r.venues) ? r.venues.length : (r.venues ? JSON.parse(r.venues || '[]').length : 0);
-    const created  = r.created_at ? fmtDate(r.created_at) : '—';
-    const expires  = r.expires_at ? fmtDate(r.expires_at) : '—';
-    const cost     = r.estimated_cost != null ? `${r.currency || '$'}${Number(r.estimated_cost).toFixed(2)}` : '—';
-    const notes    = r.notes ? truncate(r.notes, 30) : '<span style="color:var(--muted)">—</span>';
+    const created  = r.created_at ? fmtDate(r.created_at) : 'Not set';
+    const expires  = r.expires_at ? fmtDate(r.expires_at) : 'Not set';
+    const cost     = r.estimated_cost != null ? `${r.currency || '$'}${Number(r.estimated_cost).toFixed(2)}` : 'Not set';
+    const notes    = r.notes ? truncate(r.notes, 30) : '<span style="color:var(--muted)"></span>';
     const initials = (r.guest_name || '?').charAt(0).toUpperCase();
 
     return `
@@ -789,10 +789,10 @@ function renderTable(rows) {
           </div>
         </div>
       </td>
-      <td>${esc(r.guest_name || '—')}</td>
-      <td><a class="slug-link" href="${SITE_URL}/${esc(r.slug)}" target="_blank">/${esc(r.slug || '—')}</a></td>
+      <td>${esc(r.guest_name || 'Not set')}</td>
+      <td><a class="slug-link" href="${SITE_URL}/${esc(r.slug)}" target="_blank">/${esc(r.slug || 'Not set')}</a></td>
       <td>${pill}</td>
-      <td style="font-size:12px;max-width:180px;white-space:normal">${r.selected_venue ? esc(getVenueName(r.selected_venue)) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td style="font-size:12px;max-width:180px;white-space:normal">${r.selected_venue ? esc(getVenueName(r.selected_venue)) : '<span style="color:var(--muted)"></span>'}</td>
       <td class="mono" style="color:var(--muted);font-size:11px">${created}</td>
       <td class="mono" style="color:${expired ? 'var(--accent)' : 'var(--muted)'};font-size:11px">${expires}</td>
       <td class="wrap" style="font-size:12px;color:var(--muted)">${notes}</td>
@@ -817,7 +817,7 @@ function renderTable(rows) {
             <div class="detail-kv">
               <div class="kv-row"><span class="kv-key">ID</span><span class="kv-val">${r.id}</span></div>
               <div class="kv-row"><span class="kv-key">Creator ID</span><span class="kv-val">${r.creator_id || 'anon'}</span></div>
-              <div class="kv-row"><span class="kv-key">Personal note</span><span class="kv-val">${esc(r.personal_note || '—')}</span></div>
+              <div class="kv-row"><span class="kv-key">Personal note</span><span class="kv-val">${esc(r.personal_note || 'Not set')}</span></div>
               <div class="kv-row"><span class="kv-key">Escape hatch</span><span class="kv-val">${r.escape_hatch ? 'on' : 'off'}</span></div>
               <div class="kv-row"><span class="kv-key">Notify email</span><span class="kv-val">${r.notify_email ? 'on' : 'off'}</span></div>
             </div>
@@ -825,8 +825,8 @@ function renderTable(rows) {
           <div class="detail-section">
             <h4>Guest Info</h4>
             <div class="detail-kv">
-              <div class="kv-row"><span class="kv-key">Her name</span><span class="kv-val">${esc(r.guest_name || '—')}</span></div>
-              <div class="kv-row"><span class="kv-key">Guest email</span><span class="kv-val">${esc(r.guest_email || '—')}</span></div>
+              <div class="kv-row"><span class="kv-key">Her name</span><span class="kv-val">${esc(r.guest_name || 'Not set')}</span></div>
+              <div class="kv-row"><span class="kv-key">Guest email</span><span class="kv-val">${esc(r.guest_email || 'Not set')}</span></div>
               <div class="kv-row"><span class="kv-key">Confirmed venue</span><span class="kv-val">${esc(getVenueName(r.selected_venue))}</span></div>
               <div class="kv-row"><span class="kv-key">Confirmed time</span><span class="kv-val">${esc(getSlotLabel(r.selected_slot))}</span></div>
             </div>
@@ -834,10 +834,10 @@ function renderTable(rows) {
           <div class="detail-section">
             <h4>Creator Notes</h4>
             <div class="detail-kv">
-              <div class="kv-row"><span class="kv-key">Notes</span><span class="kv-val">${esc(r.notes || '—')}</span></div>
-              <div class="kv-row"><span class="kv-key">Est. cost</span><span class="kv-val">${r.estimated_cost != null ? `${r.currency || 'USD'} ${Number(r.estimated_cost).toFixed(2)}` : '—'}</span></div>
-              <div class="kv-row"><span class="kv-key">Expires at</span><span class="kv-val">${r.expires_at || '—'}</span></div>
-              <div class="kv-row"><span class="kv-key">Deleted at</span><span class="kv-val">${r.deleted_at || '—'}</span></div>
+              <div class="kv-row"><span class="kv-key">Notes</span><span class="kv-val">${esc(r.notes || 'Not set')}</span></div>
+              <div class="kv-row"><span class="kv-key">Est. cost</span><span class="kv-val">${r.estimated_cost != null ? `${r.currency || 'USD'} ${Number(r.estimated_cost).toFixed(2)}` : 'Not set'}</span></div>
+              <div class="kv-row"><span class="kv-key">Expires at</span><span class="kv-val">${r.expires_at || 'Not set'}</span></div>
+              <div class="kv-row"><span class="kv-key">Deleted at</span><span class="kv-val">${r.deleted_at || 'Not set'}</span></div>
             </div>
           </div>
         </div>

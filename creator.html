@@ -464,7 +464,7 @@
       
      <div class="section-label">Your details</div>
       <div class="field">
-        <label>Your name <span style="opacity:0.5">(optional — makes it more personal)</span></label>
+        <label>Your name <span style="opacity:0.5">(optional, makes it more personal)</span></label>
         <input type="text" id="sender-name" placeholder="Joe" />
       </div>
 
@@ -671,7 +671,7 @@
           suggestionsEl.innerHTML = '';
           showVenueFilled(index);
         } else {
-          suggestionsEl.innerHTML = `<div style="color:rgba(255,255,255,0.3);font-size:12px;padding:8px 0">Couldn't read link — <span style="cursor:pointer;text-decoration:underline" onclick="showManualEntry(${index})">add manually</span></div>`;
+          suggestionsEl.innerHTML = `<div style="color:rgba(255,255,255,0.3);font-size:12px;padding:8px 0">Couldn't read that link. <span style="cursor:pointer;text-decoration:underline" onclick="showManualEntry(${index})">add manually</span></div>`;
         }
       } catch (err) {
         suggestionsEl.innerHTML = '';
@@ -706,7 +706,7 @@
             </div>`).join('')}
           </div>`;
         } else {
-          suggestionsEl.innerHTML = `<div style="color:rgba(255,255,255,0.3);font-size:12px;padding:8px 0">No results — <span style="cursor:pointer;text-decoration:underline" onclick="showManualEntry(${index})">add manually</span></div>`;
+          suggestionsEl.innerHTML = `<div style="color:rgba(255,255,255,0.3);font-size:12px;padding:8px 0">No results. <span style="cursor:pointer;text-decoration:underline" onclick="showManualEntry(${index})">add manually</span></div>`;
         }
       } catch (err) {
         suggestionsEl.innerHTML = '';
@@ -811,7 +811,7 @@
         padding: 16px;
       `;
       dropdown.innerHTML = `
-        <div style="color:rgba(255,255,255,0.85);font-size:12px;margin-bottom:12px">No results found — enter manually:</div>
+        <div style="color:rgba(255,255,255,0.85);font-size:12px;margin-bottom:12px">Enter the place yourself:</div>
         <input type="text" id="manual-name-${index}" placeholder="Venue name" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.45);border-radius:8px;padding:10px 12px;color:white;font-size:14px;font-family:inherit;outline:none;margin-bottom:8px;" />
         <input type="text" id="manual-address-${index}" placeholder="Address (optional)" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.45);border-radius:8px;padding:10px 12px;color:white;font-size:14px;font-family:inherit;outline:none;margin-bottom:12px;" />
         <div style="display:flex;gap:8px">

@@ -11,6 +11,11 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
   s.textContent =
     '.remove-btn{padding:7px 12px!important}' +
     '.section-label{font:400 21px Fraunces,serif!important;text-transform:none!important;letter-spacing:0!important}' +
+    'button.continue-btn.continue-btn{background:#2f6bff!important;border-color:#7ea2ff!important;color:#fff!important;opacity:.7}' +
+    'button.continue-btn.continue-btn.active{opacity:1}' +
+    '.scene{transition:opacity .4s ease,translate .4s ease,scale .4s ease}.scene.leave{opacity:0;translate:0 -24px;scale:1.06}' +
+    '@keyframes arrive{from{opacity:0;transform:translateY(18px)}}' +
+    '.arrive{animation:arrive .6s ease backwards!important}' +
     '.top-btn{font:500 13px "Plus Jakarta Sans",sans-serif;padding:9px 16px}' +
     'button:not(.scene),.action-btn{color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14))!important;-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.25);transition:transform .15s}' +
     'button:not(.scene):active{transform:scale(.96)}' +
@@ -19,10 +24,10 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
     '.scene{display:block;position:relative;width:100%;max-width:320px;aspect-ratio:10/7;margin:130px auto 40px;padding:0;border:0;background:none;cursor:pointer;perspective:900px;animation:float 3.5s ease-in-out infinite}' +
     '.scene>*{position:absolute;display:block}' +
     '.back{inset:0;background:#d9c6a8;border-radius:8px;box-shadow:0 24px 40px rgba(0,0,0,.55)}' +
-    '.letter{left:6%;right:6%;top:6%;bottom:6%;background:#fffaf2;color:#3a1230;border-radius:8px;padding:18px;font:400 22px Fraunces,serif;z-index:1;transition:transform .8s .5s cubic-bezier(.3,1.3,.5,1)}' +
+    '.letter{left:6%;right:6%;top:6%;bottom:6%;background:#fffaf2;color:#3a1230;border-radius:8px;padding:18px;font:400 22px Fraunces,serif;z-index:1;transition:transform .65s .2s cubic-bezier(.3,1.2,.5,1)}' +
     '.pocket{inset:0;z-index:2;border-radius:8px;background:linear-gradient(#f7ecd9,#ecdcc0);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}' +
-    '.flap{left:0;right:0;top:0;height:62%;z-index:3;background:linear-gradient(#e6d3b2,#f3e5cc);clip-path:polygon(0 0,100% 0,54% 96%,50% 100%,46% 96%);transform-origin:top;transition:transform .5s,z-index 0s .25s}' +
-    '.seal{z-index:4;width:70px;height:70px;left:calc(50% - 35px);top:calc(62% - 39px);border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:radial-gradient(circle at 35% 30%,#ff6b7d,#b3143a 55%,#7d0a26);box-shadow:0 5px 10px rgba(0,0,0,.4),inset 0 0 0 7px #a80f34,inset 2px 3px 8px 8px rgba(0,0,0,.25);font:30px/68px Fraunces,serif;color:#ffd0d6;text-align:center;transition:opacity .3s,transform .3s}' +
+    '.flap{left:0;right:0;top:0;height:62%;z-index:3;background:linear-gradient(#e6d3b2,#f3e5cc);clip-path:polygon(0 0,100% 0,54% 96%,50% 100%,46% 96%);transform-origin:top;transition:transform .4s ease,z-index 0s .2s}' +
+    '.seal{z-index:4;width:70px;height:70px;left:calc(50% - 35px);top:calc(62% - 39px);border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:radial-gradient(circle at 35% 30%,#ff6b7d,#b3143a 55%,#7d0a26);box-shadow:0 5px 10px rgba(0,0,0,.4),inset 0 0 0 7px #a80f34,inset 2px 3px 8px 8px rgba(0,0,0,.25);font:30px/68px Fraunces,serif;color:#ffd0d6;text-align:center;transition:opacity .2s,transform .2s}' +
     '.to{z-index:2;left:0;right:0;bottom:7%;text-align:center;color:#6b3a4d;font:italic 400 24px Fraunces,serif}' +
     '.scene.open{animation:none}.open .flap{transform:rotateX(180deg);z-index:0}.open .seal{opacity:0;transform:scale(1.5) rotate(20deg)}.open .letter{transform:translateY(-60%)}' +
     '@keyframes float{50%{transform:translateY(-9px) rotate(-1.5deg)}}' +
@@ -62,7 +67,15 @@ function showEnvelope(box, name) {
       document.body.appendChild(h);
       setTimeout(h.remove.bind(h), 3300);
     }
-    setTimeout(function () { b.remove(); content.forEach(function (c) { c.style.display = ''; }); }, 2000);
+    setTimeout(function () { b.classList.add('leave'); }, 850);
+    setTimeout(function () {
+      b.remove();
+      content.forEach(function (c, i) {
+        c.style.display = '';
+        c.classList.add('arrive');
+        c.style.setProperty('animation-delay', i * 0.08 + 's', 'important');
+      });
+    }, 1250);
   };
 }
 

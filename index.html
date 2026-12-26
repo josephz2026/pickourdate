@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>pickourdate — Plan a date. Let her choose.</title>
+  <title>pickourdate | Plan a date. Let her choose.</title>
 <meta name="description" content="Create a personalized date proposal, send her the link, she picks the venue and time. Free date planning tool." />
 <meta name="keywords" content="date planning, date proposal, date night ideas, let her pick the restaurant, romantic date planner" />
 <meta name="author" content="pickourdate" />
 
-<!-- Open Graph — updated dynamically for invite links via JS -->
-<meta property="og:title" id="og-title" content="pickourdate — Finally, date planning done right." />
+<!-- Open Graph updated dynamically for invite links via JS -->
+<meta property="og:title" id="og-title" content="pickourdate | Finally, date planning done right." />
 <meta property="og:description" id="og-desc" content="Less texting. More dating. Send a date proposal in seconds." />
 <meta property="og:url" content="https://pickourdate.co" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://pickourdate.co/hero.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" id="tw-title" content="pickourdate — Finally, date planning done right." />
+<meta name="twitter:title" id="tw-title" content="pickourdate | Finally, date planning done right." />
 <meta name="twitter:description" id="tw-desc" content="Less texting. More dating. Send a date proposal in seconds." />
 <meta name="twitter:image" content="https://pickourdate.co/hero.jpg" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -165,21 +165,21 @@
         <div class="summary-icon">📍</div>
         <div>
           <div class="summary-label">Spot</div>
-          <div class="summary-value" id="dc-venue">—</div>
+          <div class="summary-value" id="dc-venue"></div>
         </div>
       </div>
       <div class="summary-row">
         <div class="summary-icon">📅</div>
         <div>
           <div class="summary-label">Date</div>
-          <div class="summary-value" id="dc-date">—</div>
+          <div class="summary-value" id="dc-date"></div>
         </div>
       </div>
       <div class="summary-row">
         <div class="summary-icon">🕖</div>
         <div>
           <div class="summary-label">Time</div>
-          <div class="summary-value" id="dc-time">—</div>
+          <div class="summary-value" id="dc-time"></div>
         </div>
       </div>
     </div>
@@ -377,7 +377,7 @@
     }
 
     function shareWithFriend() {
-      var text = (venue.name || 'Our date') + ' — ' + (slot.day || '') + ' ' + (slot.date || '') + ' at ' + (slot.time || '');
+      var text = (venue.name || 'Our date') + ', ' + (slot.day || '') + ' ' + (slot.date || '') + ' at ' + (slot.time || '');
       if (navigator.share) {
         navigator.share({ title: "It's a date!", text: text, url: window.location.href });
       } else {
