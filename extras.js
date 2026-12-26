@@ -40,6 +40,10 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
     '.stub h3{font:400 24px "Playfair Display",serif}.stub p{margin:6px 0;font-size:14px}.stub hr{border:0;border-top:2px dashed #999;margin:12px 0}' +
     '.stub button{padding:11px 20px;border:0;border-radius:50px;background:#12121c;color:#fff;cursor:pointer;font:inherit}' +
     '@media (prefers-reduced-motion:reduce){.venue-card{animation:none}.scene *{transition:none}}';
+  // Dashboard and admin are light pages: keep their own button colors, add only the shape and shine
+  if (/^\/(dashboard|admin)/.test(location.pathname)) {
+    s.textContent = 'button{border-radius:999px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.12)}';
+  }
   document.head.appendChild(s);
 })();
 
