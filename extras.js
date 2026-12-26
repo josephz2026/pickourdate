@@ -11,7 +11,7 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
   s.textContent =
     '.remove-btn{padding:7px 12px!important}' +
     '.section-label{font:400 21px Fraunces,serif!important;text-transform:none!important;letter-spacing:0!important}' +
-    'button.continue-btn.continue-btn{background:#2f6bff!important;border-color:#7ea2ff!important;color:#fff!important;opacity:.7}' +
+    'button.continue-btn.continue-btn{background:#12121c!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important;opacity:.7}' +
     'button.continue-btn.continue-btn.active{opacity:1}' +
     '.scene{transition:opacity .4s ease,translate .4s ease,scale .4s ease}.scene.leave{opacity:0;translate:0 -24px;scale:1.06}' +
     '@keyframes arrive{from{opacity:0;transform:translateY(18px)}}' +
