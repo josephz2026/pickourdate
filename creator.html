@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create a Date Plan</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
@@ -431,6 +431,20 @@
       position: relative;
       z-index: 1;
     }
+
+    .error-text { color: #ff6b6b; font-size: 13px; margin: 8px 0; line-height: 1.4; }
+    .venue-block .error-text { background: #12121C; border-radius: 8px; padding: 8px 10px; margin-bottom: 0; }
+    .has-error input, .has-error textarea { border-color: #ff6b6b !important; }
+    .venue-block.has-error, .slot-block.has-error { border-color: #ff6b6b !important; }
+
+    .preview-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .preview-box { width: 100%; max-width: 430px; height: 100%; max-height: 860px; display: flex; flex-direction: column; background: #12121C; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; overflow: hidden; }
+    .preview-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; color: white; font-size: 14px; }
+    .preview-close { background: white; color: #12121C; border: none; border-radius: 50px; padding: 8px 16px; font: inherit; font-weight: 500; cursor: pointer; }
+    .preview-box iframe { flex: 1; width: 100%; border: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chips button { background: none; color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 50px; padding: 9px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+    .chips button[aria-pressed="true"] { background: white; color: #12121C; }
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -443,7 +457,12 @@
     </div>
 
     <h1 class="page-title">Plan a <em>date.</em></h1>
-    <p class="page-sub">Fill this in and send receiver the link.</p>
+    <p class="page-sub">Fill this in and send them the link.</p>
+
+    <div class="section">
+      <div class="chips"><button type="button" onclick="openPreview('/demo')">See what they'll get</button></div>
+      <div class="chips" id="vibes"></div>
+    </div>
 
     <div class="section">
       
@@ -453,13 +472,13 @@
         <input type="text" id="sender-name" placeholder="Joe" />
       </div>
 
-      <div class="section-label">receiver details</div>
+      <div class="section-label">Who are you asking?</div>
       <div class="field">
-        <label>Receiver first name</label>
+        <label>Their first name</label>
         <input type="text" id="guest-name" placeholder="Sara" />
       </div>
       <div class="field">
-        <label>Add Personal note <span style="opacity:0.5">(optional)</span></label>
+        <label>Add a personal note <span style="opacity:0.5">(optional)</span></label>
         <textarea id="personal-note" placeholder="Thought you should have a say in this one."></textarea>
       </div>
     </div>
@@ -472,6 +491,7 @@
 
     <div class="section">
       <div class="section-label">Time slots</div>
+      <div class="chips" id="time-chips"></div>
       <div id="slots-container"></div>
       <button class="ghost-btn" onclick="addSlot()">+ add a time slot</button>
     </div>
@@ -481,7 +501,7 @@
       <div class="toggle-row">
         <div class="toggle-info">
           <div class="toggle-title">Allow "suggest a different place"</div>
-          <div class="toggle-desc">Receiver can propose their own idea</div>
+          <div class="toggle-desc">They can suggest their own idea</div>
         </div>
         <div class="toggle-track" id="escape-toggle" onclick="toggleSwitch('escape-toggle')">
           <div class="toggle-thumb"></div>
@@ -489,8 +509,8 @@
       </div>
       <div class="toggle-row">
         <div class="toggle-info">
-          <div class="toggle-title">Notify me when Receiver opens</div>
-          <div class="toggle-desc">Get an email when Receiver views the link</div>
+          <div class="toggle-title">Tell me when they open it</div>
+          <div class="toggle-desc">Get an email when they view the link</div>
         </div>
         <div class="toggle-track on" id="notify-viewed-toggle" onclick="toggleSwitch('notify-viewed-toggle')">
           <div class="toggle-thumb"></div>
@@ -498,8 +518,8 @@
       </div>
       <div class="toggle-row">
         <div class="toggle-info">
-          <div class="toggle-title">Notify me when Receiver confirms</div>
-          <div class="toggle-desc">Get an email when Receiver picks a venue</div>
+          <div class="toggle-title">Tell me when they say yes</div>
+          <div class="toggle-desc">Get an email when they pick a place</div>
         </div>
         <div class="toggle-track on" id="notify-confirmed-toggle" onclick="toggleSwitch('notify-confirmed-toggle')">
           <div class="toggle-thumb"></div>
@@ -534,6 +554,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script src="extras.js"></script>
   <script>
      const _supabase = window.supabase.createClient(
       'https://jjzscluiudnpzrpfmfje.supabase.co',
@@ -809,7 +830,8 @@
     function saveManualVenue(index) {
       const name = document.getElementById(`manual-name-${index}`).value.trim();
       const address = document.getElementById(`manual-address-${index}`).value.trim();
-      if (!name) { alert('Please enter a venue name.'); return; }
+      const nameEl = document.getElementById(`manual-name-${index}`);
+      if (!name) { showError(nameEl.parentElement, 'Type the venue name.', nameEl.nextElementSibling); nameEl.focus(); return; }
       venues[index] = {
         name,
         tag: venues[index]?.tag || 'Dinner',
@@ -826,6 +848,7 @@
     function showVenueFilled(index) {
       const v = venues[index];
       document.getElementById(`venue-block-${index}`).classList.add('filled');
+      clearError(document.getElementById(`venue-block-${index}`));
       document.getElementById(`venue-name-${index}`).textContent = v.name;
       document.getElementById(`venue-meta-${index}`).textContent = `${v.address}${v.rating ? ' · ' + v.rating + '★' : ''}${v.reviews ? ' · ' + v.reviews + ' reviews' : ''}`;
       const tagsEl = document.getElementById(`venue-tags-${index}`);
@@ -907,6 +930,7 @@
 
     function selectDay(index, day) {
       slots[index].calDay = day;
+      clearError(document.getElementById(`slot-block-${index}`));
       renderCalendar(index);
       updateSlotDisplay(index);
     }
@@ -949,13 +973,95 @@
       return `${name.toLowerCase().replace(/\s+/g, '')}-${Math.random().toString(36).substring(2, 7)}`;
     }
 
+    function showError(container, message, before) {
+      container.classList.add('has-error');
+      let el = container.querySelector('.error-text');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'error-text';
+        el.setAttribute('role', 'alert');
+        before ? container.insertBefore(el, before) : container.appendChild(el);
+      }
+      el.textContent = message;
+    }
+
+    function clearError(container) {
+      if (!container) return;
+      container.classList.remove('has-error');
+      container.querySelectorAll('.error-text').forEach(e => e.remove());
+    }
+
+    // Marks every missing item, then jumps to the first one
+    function validateForm() {
+      const missing = [];
+      const nameInput = document.getElementById('guest-name');
+      if (!nameInput.value.trim()) {
+        showError(nameInput.parentElement, 'Add their first name so we know who you are asking.');
+        missing.push({ box: nameInput.parentElement, focus: nameInput });
+      }
+      if (!venues.some(v => v && v.name)) {
+        if (!activeVenueCount()) addVenue();
+        const box = document.querySelector('.venue-block');
+        const input = box.querySelector('input');
+        showError(box, input.value.trim()
+          ? 'Tap a place in the list, or choose "Add manually instead".'
+          : 'Add at least one place.');
+        missing.push({ box, focus: input });
+      }
+      if (!slots.some(s => s && s.date)) {
+        if (!slots.some(s => s)) addSlot();
+        const box = document.querySelector('.slot-block');
+        showError(box, 'Tap a day on the calendar.', box.querySelector('.month-nav'));
+        missing.push({ box });
+      }
+      if (!missing.length) return true;
+      missing[0].box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (missing[0].focus) missing[0].focus.focus({ preventScroll: true });
+      return false;
+    }
+
+    function openPreview(url) {
+      const modal = document.createElement('div');
+      modal.className = 'preview-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.innerHTML = '<div class="preview-box"><div class="preview-bar"><span>What they will see</span><button type="button" class="preview-close">Close</button></div><iframe title="Preview of your date page"></iframe></div>';
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      function close() {
+        modal.remove();
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', onKey);
+        document.activeElement.blur();
+      }
+      modal.querySelector('.preview-close').onclick = close;
+      modal.onclick = e => { if (e.target === modal) close(); };
+      const frame = modal.querySelector('iframe');
+      frame.onload = () => frame.contentDocument.addEventListener('keydown', onKey);
+      frame.src = url;
+      document.addEventListener('keydown', onKey);
+      document.body.style.overflow = 'hidden';
+      document.body.appendChild(modal);
+      modal.querySelector('.preview-close').focus();
+    }
+
+    function showActionError(btn, message) {
+      let el = document.getElementById('action-error');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'action-error';
+        el.className = 'error-text';
+        el.setAttribute('role', 'alert');
+      }
+      el.textContent = message;
+      btn.after(el);
+    }
+
     async function previewDate() {
+      if (!validateForm()) return;
+      document.getElementById('action-error')?.remove();
       const guestName = document.getElementById('guest-name').value.trim();
-      if (!guestName) { alert('Please enter a name first.'); return; }
       const filledVenues = venues.filter(v => v && v.name);
-      if (filledVenues.length === 0) { alert('Please add at least one venue first.'); return; }
       const filledSlots = slots.filter(s => s && s.date);
-      if (filledSlots.length === 0) { alert('Please add at least one time slot first.'); return; }
 
       const btn = document.getElementById('preview-btn');
       btn.textContent = 'Opening preview...';
@@ -978,10 +1084,10 @@
           user_id: currentUserId || null,
           creator_id: currentUserId || null
         });
-        window.open(`/${slug}`, '_blank');
+        openPreview(`/${slug}`);
       } catch(err) {
         console.error(err);
-        alert('Something went wrong. Please try again.');
+        showActionError(btn, 'That did not save. Check your connection and try again.');
       } finally {
         btn.textContent = 'Preview first';
         btn.disabled = false;
@@ -989,12 +1095,11 @@
     }
     
     async function generateLink() {
+      if (!validateForm()) return;
+      document.getElementById('action-error')?.remove();
       const guestName = document.getElementById('guest-name').value.trim();
-      if (!guestName) { alert('Please enter receiver name.'); return; }
       const filledVenues = venues.filter(v => v && v.name);
-      if (filledVenues.length === 0) { alert('Please add at least one venue.'); return; }
       const filledSlots = slots.filter(s => s && s.date);
-      if (filledSlots.length === 0) { alert('Please add at least one time slot.'); return; }
 
       const btn = document.getElementById('generate-btn');
       btn.disabled = true;
@@ -1030,7 +1135,7 @@ try {
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       } catch (err) {
         console.error(err);
-        alert('Something went wrong. Please try again.');
+        showActionError(btn, 'That did not save. Check your connection and try again.');
         btn.disabled = false;
         btn.textContent = 'Generate link';
       }
@@ -1043,8 +1148,50 @@ try {
       setTimeout(() => btn.textContent = 'Copy link', 2000);
     }
 
+    document.getElementById('guest-name').addEventListener('input', e => clearError(e.target.parentElement));
+    document.getElementById('venues-container').addEventListener('input', e => {
+      clearError(e.target.parentElement);
+      clearError(e.target.closest('.venue-block'));
+    });
+
     addVenue();
     addSlot();
+
+    const TIMES = { thu7: ['Thu 7pm', 4, 7, 'PM'], fri7: ['Fri 7pm', 5, 7, 'PM'], satb: ['Sat brunch', 6, 11, 'AM'], sat3: ['Sat 3pm', 6, 3, 'PM'], sat8: ['Sat 8pm', 6, 8, 'PM'], sun3: ['Sun 3pm', 0, 3, 'PM'] };
+    function addTime(key) {
+      const [, weekday, hour, ampm] = TIMES[key];
+      const d = new Date();
+      d.setDate(d.getDate() + ((weekday - d.getDay() + 7) % 7 || 7));
+      let i = slots.findIndex(s => s && !s.date);
+      if (i < 0) { addSlot(); i = slots.length - 1; }
+      document.getElementById(`hour-${i}`).value = hour;
+      document.getElementById(`min-${i}`).value = '00';
+      document.getElementById(`ampm-${i}`).value = ampm;
+      slots[i].calYear = d.getFullYear();
+      slots[i].calMonth = d.getMonth();
+      selectDay(i, d.getDate());
+      return i;
+    }
+    function chip(parent, label, action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = () => action(b);
+      document.getElementById(parent).appendChild(b);
+    }
+    ['thu7', 'fri7', 'satb', 'sat8', 'sun3'].forEach(k => chip('time-chips', TIMES[k][0], () => addTime(k)));
+
+    let vibeSlots = [];
+    Object.entries(VIBES).forEach(([key, v]) => chip('vibes', v.label, btn => {
+      window.currentVibe = key;
+      document.querySelectorAll('#vibes button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+      document.querySelector('.card').style.borderTop = `8px solid ${v.color}`;
+      const note = document.getElementById('personal-note');
+      if (!note.value || Object.values(VIBES).some(o => o.note === note.value)) note.value = v.note;
+      vibeSlots.forEach(i => { if (slots[i]) removeSlot(i); });
+      vibeSlots = [];
+      if (!slots.some(s => s && s.date)) vibeSlots = v.times.map(addTime);
+    }));
   </script>
 </body>
 </html>

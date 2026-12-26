@@ -814,7 +814,18 @@ async function signInGoogle() {
 
   async function sendMagicLink() {
     const email = document.getElementById('magic-email').value.trim();
-    if (!email) { alert('Please enter your email.'); return; }
+    const input = document.getElementById('magic-email');
+    let note = document.getElementById('magic-error');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'magic-error';
+      note.setAttribute('role', 'alert');
+      note.style.cssText = 'color:#e5484d;font-size:13px;margin:-4px 0 10px';
+      input.after(note);
+    }
+    note.textContent = '';
+    input.style.borderColor = '';
+    if (!email) { note.textContent = 'Type your email first.'; input.style.borderColor = '#e5484d'; input.focus(); return; }
     const btn = document.getElementById('magic-btn');
     btn.textContent = 'Sending...';
     btn.disabled = true;
@@ -823,7 +834,7 @@ async function signInGoogle() {
       options: { emailRedirectTo: 'https://pickourdate.co/dashboard' }
     });
     if (error) {
-      alert('Error: ' + error.message);
+      note.textContent = 'Could not send it: ' + error.message;
       btn.textContent = 'Send magic link →';
       btn.disabled = false;
     } else {

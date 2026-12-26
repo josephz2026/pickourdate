@@ -87,6 +87,7 @@
     .action-btn:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
+  <script src="/extras.js"></script>
 </head>
 <body>
 
@@ -287,6 +288,7 @@
             document.getElementById('dc-date').textContent = slot.day + ', ' + slot.date;
             document.getElementById('dc-time').textContent = slot.time;
           }
+          if (slot.date) addTicket(document.getElementById('dc-venue').closest('.summary').parentElement, venue, slot);
           return;
         }
 
@@ -304,6 +306,8 @@
           note +
           '<button class="ghost-btn fade-up" onclick="window.location.href=\'venues.html\'">See the options</button>' +
           '<p class="card-footer" style="margin-top:36px">pickourdate.co</p>';
+
+        showEnvelope(document.getElementById('date-inner'), page.guest_name, ((page.venues || [])[0] || {}).vibe);
 
       } catch (err) {
         console.error(err);
@@ -378,7 +382,12 @@
         navigator.share({ title: "It's a date!", text: text, url: window.location.href });
       } else {
         navigator.clipboard.writeText(window.location.href);
-        alert('Link copied to clipboard!');
+        var shareBtn = document.activeElement;
+        if (shareBtn && shareBtn.tagName === 'BUTTON') {
+          var label = shareBtn.textContent;
+          shareBtn.textContent = 'Link copied';
+          setTimeout(function() { shareBtn.textContent = label; }, 2000);
+        }
       }
     }
 

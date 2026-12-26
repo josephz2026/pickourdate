@@ -23,12 +23,18 @@ async function supabaseRequest(endpoint, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+const DEMO_PAGE = { slug: 'demo', guest_name: 'Sara', sender_name: 'Joe', personal_note: 'Thought you should have a say in this one.', is_preview: true, status: 'pending', viewed_at: 'demo',
+  venues: [['Candlelit dinner','Dinner'],['Rooftop drinks','Rooftop'],['Coffee and a walk','Coffee']].map(v => ({ name: v[0], tag: v[1], address: 'New York, NY', rating: 4.7, reviews: '500+' })),
+  time_slots: [{ day: 'Friday', date: 'January 8', time: '7:00 PM' }] };
+
 async function getDatePage(slug) {
+  if (slug === 'demo') return DEMO_PAGE;
   const data = await supabaseRequest(`date_pages?slug=eq.${encodeURIComponent(slug)}&select=*&deleted_at=is.null`);
   return data && data.length > 0 ? data[0] : null;
 }
 
 async function createDatePage(pageData) {
+  if (window.currentVibe) pageData = { ...pageData, venues: pageData.venues.map(v => ({ ...v, vibe: window.currentVibe })) };
   const data = await supabaseRequest('date_pages', {
     method: 'POST',
     body: JSON.stringify(pageData)

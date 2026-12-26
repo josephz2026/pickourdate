@@ -303,9 +303,9 @@
       try {
         const page = await getDatePage(slug);
         if (page && page.is_preview) {
-          document.getElementById('confirm-btn').textContent = '👀 This is a preview';
+          document.getElementById('confirm-btn').textContent = 'Preview only. Close it to keep editing.';
           document.getElementById('confirm-btn').style.opacity = '0.5';
-          document.getElementById('confirm-btn').onclick = () => alert('This is a preview — go back to the creator to generate a real link.');
+          document.getElementById('confirm-btn').disabled = true;
           document.getElementById('guest-email').closest('.email-section').style.display = 'none';
         }
       } catch(e) {}
@@ -379,8 +379,7 @@
       } catch (err) {
         console.error(err);
         btn.disabled = false;
-        btn.textContent = 'Lock it in';
-        alert('Something went wrong. Please try again.');
+                btn.textContent = 'That did not save. Tap to try again';
       }
     }
   </script>
