@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
   })() : null;
 
-  const calLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Date at ${venueName}`)}&details=${encodeURIComponent(`${venueName} — ${date} at ${time}`)}&location=${encodeURIComponent((venueName || '') + ' ' + (address || ''))}&dates=${icsStart || ''}/${icsEnd || ''}`;
+  const calLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Date at ${venueName}`)}&details=${encodeURIComponent(`${venueName}, ${date} at ${time}`)}&location=${encodeURIComponent((venueName || '') + ' ' + (address || ''))}&dates=${icsStart || ''}/${icsEnd || ''}`;
   
   const icsContent = icsStart ? [
     'BEGIN:VCALENDAR',
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     `DTSTART:${icsStart}`,
     `DTEND:${icsEnd}`,
     `SUMMARY:Date at ${venueName}`,
-    `DESCRIPTION:${venueName} — ${date} at ${time}`,
+    `DESCRIPTION:${venueName}, ${date} at ${time}`,
     `LOCATION:${address || venueName}`,
     `UID:${Date.now()}@pickourdate.co`,
     'END:VEVENT',
