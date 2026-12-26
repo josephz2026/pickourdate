@@ -9,32 +9,60 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
 (function () {
   var s = document.createElement('style');
   s.textContent =
-    '.env{display:block;width:100%;max-width:300px;aspect-ratio:3/2;margin:32px auto;position:relative;background:#f3ead9;border:0;border-radius:10px;cursor:pointer;perspective:800px;color:#222;font:italic 24px "Playfair Display",serif}' +
-    '.env i{position:absolute;inset:0 0 40% 0;background:#e4d6bb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s}' +
-    '.env b{position:absolute;left:50%;top:60%;width:34px;height:34px;margin:-17px;border-radius:50%;transition:opacity .2s}' +
-    '.env span{position:absolute;left:0;right:0;bottom:12%}.env.open i{transform:rotateX(180deg)}.env.open b{opacity:0}' +
+    '.remove-btn{padding:7px 12px!important}' +
+    '.section-label{font:400 21px Fraunces,serif!important;text-transform:none!important;letter-spacing:0!important}' +
+    '.top-btn{font:500 13px "Plus Jakarta Sans",sans-serif;padding:9px 16px}' +
+    'button:not(.scene),.action-btn{color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:999px!important;background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14))!important;-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -6px 12px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.25);transition:transform .15s}' +
+    'button:not(.scene):active{transform:scale(.96)}' +
+    '.tag-pill.active{background:#fff!important;color:#12121c!important}' +
+    '.preview-close,.stub button{background:#12121c!important}' +
+    '.scene{display:block;position:relative;width:100%;max-width:320px;aspect-ratio:10/7;margin:130px auto 40px;padding:0;border:0;background:none;cursor:pointer;perspective:900px;animation:float 3.5s ease-in-out infinite}' +
+    '.scene>*{position:absolute;display:block}' +
+    '.back{inset:0;background:#d9c6a8;border-radius:8px;box-shadow:0 24px 40px rgba(0,0,0,.55)}' +
+    '.letter{left:6%;right:6%;top:6%;bottom:6%;background:#fffaf2;color:#3a1230;border-radius:8px;padding:18px;font:400 22px Fraunces,serif;z-index:1;transition:transform .8s .5s cubic-bezier(.3,1.3,.5,1)}' +
+    '.pocket{inset:0;z-index:2;border-radius:8px;background:linear-gradient(#f7ecd9,#ecdcc0);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}' +
+    '.flap{left:0;right:0;top:0;height:62%;z-index:3;background:linear-gradient(#e6d3b2,#f3e5cc);clip-path:polygon(0 0,100% 0,54% 96%,50% 100%,46% 96%);transform-origin:top;transition:transform .5s,z-index 0s .25s}' +
+    '.seal{z-index:4;width:70px;height:70px;left:calc(50% - 35px);top:calc(62% - 39px);border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:radial-gradient(circle at 35% 30%,#ff6b7d,#b3143a 55%,#7d0a26);box-shadow:0 5px 10px rgba(0,0,0,.4),inset 0 0 0 7px #a80f34,inset 2px 3px 8px 8px rgba(0,0,0,.25);font:30px/68px Fraunces,serif;color:#ffd0d6;text-align:center;transition:opacity .3s,transform .3s}' +
+    '.to{z-index:2;left:0;right:0;bottom:7%;text-align:center;color:#6b3a4d;font:italic 400 24px Fraunces,serif}' +
+    '.scene.open{animation:none}.open .flap{transform:rotateX(180deg);z-index:0}.open .seal{opacity:0;transform:scale(1.5) rotate(20deg)}.open .letter{transform:translateY(-60%)}' +
+    '@keyframes float{50%{transform:translateY(-9px) rotate(-1.5deg)}}' +
+    '.heart{position:fixed;bottom:-30px;z-index:2000;font-size:24px;pointer-events:none;animation:rise 2.2s ease-in forwards}' +
+    '@keyframes rise{to{transform:translateY(-105vh) rotate(40deg);opacity:0}}' +
+    '@media (prefers-reduced-motion:reduce){.scene{animation:none}.heart{display:none}}' +
     '@keyframes flipin{from{opacity:0;transform:perspective(900px) rotateY(-80deg)}}' +
     '.venue-card{animation:flipin .6s ease backwards}.venue-card:nth-child(2){animation-delay:.3s}.venue-card:nth-child(3){animation-delay:.6s}.venue-card:nth-child(4){animation-delay:.9s}' +
     '.stub{margin:16px 0;padding:18px;border-radius:14px;background:#f3ead9;color:#222;text-align:center;border-top:6px solid}' +
     '.stub h3{font:400 24px "Playfair Display",serif}.stub p{margin:6px 0;font-size:14px}.stub hr{border:0;border-top:2px dashed #999;margin:12px 0}' +
     '.stub button{padding:11px 20px;border:0;border-radius:50px;background:#12121c;color:#fff;cursor:pointer;font:inherit}' +
-    '@media (prefers-reduced-motion:reduce){.venue-card{animation:none}.env i{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){.venue-card{animation:none}.scene *{transition:none}}';
   document.head.appendChild(s);
 })();
 
-function showEnvelope(box, name, vibe) {
+function showEnvelope(box, name) {
   var content = Array.from(box.children);
   content.forEach(function (c) { c.style.display = 'none'; });
+  var who = String(name || 'you');
+  who = who.charAt(0).toUpperCase() + who.slice(1);
   var b = document.createElement('button');
-  b.className = 'env';
-  b.innerHTML = '<i></i><b></b><span></span>';
-  b.querySelector('b').style.background = vibeColor(vibe);
-  b.querySelector('span').textContent = 'For ' + name;
-  b.setAttribute('aria-label', 'Open your invitation, ' + name);
+  b.type = 'button';
+  b.className = 'scene';
+  b.innerHTML = '<span class="back"></span><span class="letter">So, are you free?</span><span class="pocket"></span><span class="to"></span><span class="flap"></span><span class="seal">♥</span>';
+  b.querySelector('.to').textContent = 'for ' + who;
+  b.setAttribute('aria-label', 'Open your invitation, ' + who);
   box.appendChild(b);
   b.onclick = function () {
+    b.disabled = true;
     b.classList.add('open');
-    setTimeout(function () { b.remove(); content.forEach(function (c) { c.style.display = ''; }); }, 900);
+    for (var i = 0; i < 16; i++) {
+      var h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = ['💗', '✨', '💌'][i % 3];
+      h.style.left = Math.random() * 95 + 'vw';
+      h.style.animationDelay = Math.random() + 's';
+      document.body.appendChild(h);
+      setTimeout(h.remove.bind(h), 3300);
+    }
+    setTimeout(function () { b.remove(); content.forEach(function (c) { c.style.display = ''; }); }, 2000);
   };
 }
 

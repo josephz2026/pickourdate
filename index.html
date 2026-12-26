@@ -18,12 +18,12 @@
 <meta name="twitter:title" id="tw-title" content="pickourdate — Finally, date planning done right." />
 <meta name="twitter:description" id="tw-desc" content="Less texting. More dating. Send a date proposal in seconds." />
 <meta name="twitter:image" content="https://pickourdate.co/hero.jpg" />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow-x: hidden; }
     body {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background: #E8E0D5;
       min-height: 100vh;
       min-height: 100dvh;
@@ -55,15 +55,15 @@
     .stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 32px; }
     .star { position: absolute; width: 2.5px; height: 2.5px; background: white; border-radius: 50%; opacity: 0; animation: twinkle 3s infinite; box-shadow: 0 0 4px 1px rgba(255,255,255,0.6); }
     @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 0.5; transform: scale(1.2); } }
-    .hero-text { font-family: 'Playfair Display', serif; font-size: clamp(42px, 10vw, 58px); font-weight: 400; line-height: 1.1; color: white; margin-bottom: 20px; position: relative; z-index: 1; }
+    .hero-text { font-family: 'Fraunces', serif; font-size: clamp(42px, 10vw, 58px); font-weight: 400; line-height: 1.1; color: white; margin-bottom: 20px; position: relative; z-index: 1; }
     .hero-text em { font-style: italic; color: rgba(255,255,255,0.4); }
     .hero-sub { font-size: 16px; color: rgba(255,255,255,0.9); line-height: 1.8; margin-bottom: 52px; position: relative; z-index: 1; }
-    .ghost-btn { display: inline-block; color: white; padding: 15px 40px; border-radius: 50px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: transform 0.15s ease, filter 0.15s ease; position: relative; z-index: 1; width: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0.06) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgba(255,255,255,0.5); text-shadow: 0 1px 6px rgba(0,0,0,0.4); -webkit-font-smoothing: antialiased; }
+    .ghost-btn { display: inline-block; color: white; padding: 15px 40px; border-radius: 50px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; border: none; font-family: 'Plus Jakarta Sans', sans-serif; transition: transform 0.15s ease, filter 0.15s ease; position: relative; z-index: 1; width: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0.06) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgba(255,255,255,0.5); text-shadow: 0 1px 6px rgba(0,0,0,0.4); -webkit-font-smoothing: antialiased; }
     .ghost-btn:hover { transform: scale(1.025); filter: brightness(1.1); }
     .ghost-btn:active { transform: scale(0.975); }
     .card-footer { margin-top: 36px; font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.15em; text-transform: uppercase; position: relative; z-index: 1; }
     .date-label { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 40px; position: relative; z-index: 1; }
-    .date-hero { font-family: 'Playfair Display', serif; font-size: clamp(44px, 11vw, 60px); font-weight: 400; line-height: 1.1; color: white; margin-bottom: 16px; position: relative; z-index: 1; }
+    .date-hero { font-family: 'Fraunces', serif; font-size: clamp(44px, 11vw, 60px); font-weight: 400; line-height: 1.1; color: white; margin-bottom: 16px; position: relative; z-index: 1; }
     .date-hero .name { font-style: italic; color: rgba(255,255,255,0.45); display: block; }
     .date-note { font-size: 16px; color: rgba(255,255,255,1.0); line-height: 1.8; margin-bottom: 48px; font-style: italic; position: relative; z-index: 1; }
     .loading-dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.3); animation: pulse 1.4s infinite; }
@@ -81,9 +81,9 @@
     .summary-icon { font-size: 20px; width: 32px; text-align: center; flex-shrink: 0; }
     .summary-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.4); font-weight: 500; margin-bottom: 4px; }
     .summary-value { font-size: 17px; font-weight: 500; color: white; }
-    .summary-tag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); margin-left: 8px; font-family: 'DM Sans', sans-serif; vertical-align: middle; }
+    .summary-tag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); margin-left: 8px; font-family: 'Plus Jakarta Sans', sans-serif; vertical-align: middle; }
     .actions { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
-    .action-btn { width: 100%; padding: 16px; border-radius: 50px; font-size: 14px; font-weight: 500; letter-spacing: 0.06em; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-transform: uppercase; color: white; background: transparent; border: 1px solid rgba(255,255,255,0.3); }
+    .action-btn { width: 100%; padding: 16px; border-radius: 50px; font-size: 14px; font-weight: 500; letter-spacing: 0.06em; font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-transform: uppercase; color: white; background: transparent; border: 1px solid rgba(255,255,255,0.3); }
     .action-btn:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07); transform: translateY(-2px); }
   </style>
   <script defer src="/_vercel/insights/script.js"></script>

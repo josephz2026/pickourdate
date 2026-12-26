@@ -28,7 +28,10 @@ const DEMO_PAGE = { slug: 'demo', guest_name: 'Sara', sender_name: 'Joe', person
   time_slots: [{ day: 'Friday', date: 'January 8', time: '7:00 PM' }] };
 
 async function getDatePage(slug) {
-  if (slug === 'demo') return DEMO_PAGE;
+  if (slug === 'demo') {
+    const done = sessionStorage.getItem('demoDone');
+    return done ? { ...DEMO_PAGE, status: 'confirmed', selected_venue: JSON.parse(localStorage.getItem('venue')), selected_slot: JSON.parse(localStorage.getItem('slot')) } : DEMO_PAGE;
+  }
   const data = await supabaseRequest(`date_pages?slug=eq.${encodeURIComponent(slug)}&select=*&deleted_at=is.null`);
   return data && data.length > 0 ? data[0] : null;
 }
