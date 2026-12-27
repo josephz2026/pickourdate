@@ -732,7 +732,7 @@ function applyFilters() {
 
   // Filter
   rows = rows.filter(r => {
-    if (status === 'deleted'  && !r.deleted_at) return false;
+    if (status === 'deleted' ? !r.deleted_at : r.deleted_at) return false; // deleted ones only show under Deleted
     if (status === 'expired'  && (r.deleted_at || !r.expires_at || new Date(r.expires_at) > now)) return false;
     if (status === 'confirmed' && r.status !== 'confirmed') return false;
     if ((status === 'sent' || status === 'opened') && (r.deleted_at || stageOf(r) !== status)) return false;
@@ -861,8 +861,9 @@ function toggleDetail(id) {
 }
 
 async function softDelete(id) {
-  if (!confirm('Soft-delete this page? The link will still exist but show as deleted in the DB.')) return;
-  const { error } = await sb.from('date_pages').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+  if (!confirm('Delete this date? Its link will stop working.')) return;
+  const { data, error } = await sb.from('date_pages').update({ deleted_at: new Date().toISOString() }).eq('id', id).select('id');
+  if (!error && !(data && data.length)) { showToast('Not deleted: the database blocked it'); return; }
   if (error) { showToast('Error: ' + error.message); return; }
   showToast('Page soft-deleted');
   loadData();
