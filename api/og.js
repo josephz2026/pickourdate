@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/date_pages?slug=eq.${encodeURIComponent(slug)}&select=guest_name,sender_name,personal_note,status&limit=1`,
+      `${SUPABASE_URL}/rest/v1/date_pages?slug=eq.${encodeURIComponent(slug)}&deleted_at=is.null&select=guest_name,sender_name,personal_note,status&limit=1`,
       {
         headers: {
           'apikey': SUPABASE_ANON_KEY,
