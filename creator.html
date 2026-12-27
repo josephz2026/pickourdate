@@ -450,6 +450,9 @@
     .preview-frame { flex: 1; min-height: 0; position: relative; overflow: auto; -webkit-overflow-scrolling: touch; }
     .preview-frame iframe { position: absolute; top: 0; left: 0; height: 100%; width: 1px; min-width: 100%; }
     button.preview-close.preview-close { flex: none; background: #fff !important; color: #12121C !important; padding: 12px 26px; font-size: 16px; font-weight: 700; }
+    /* iPhone zooms the page when a box has text under 16px */
+    input, select, textarea { font-size: 16px !important; }
+    html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -470,7 +473,7 @@
      <div class="section-label">Your details</div>
       <div class="field">
         <label>Your name <span style="opacity:0.5">(optional, makes it more personal)</span></label>
-        <input type="text" id="sender-name" placeholder="Joe" />
+        <input type="text" id="sender-name" autocomplete="given-name" name="given-name" placeholder="Joe" />
       </div>
 
       <div class="section-label">Who’s the lucky one?</div>
@@ -528,7 +531,7 @@
       <div id="email-row" style="margin-top:14px">
         <div class="field">
           <label>Your email</label>
-          <input type="email" id="notify-email" placeholder="you@gmail.com" oninput="syncCreatorEmail()" />
+          <input autocomplete="email" name="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" type="email" id="notify-email" placeholder="you@gmail.com" oninput="syncCreatorEmail()" />
         </div>
       </div>
     </div>
