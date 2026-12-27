@@ -303,6 +303,8 @@
     background: currentColor;
   }
   .pill-pending   { background: rgba(255,209,102,0.1); color: var(--yellow); }
+  .pill-sent { background: rgba(255,209,102,0.1); color: var(--yellow); }
+  .pill-opened { background: rgba(143,184,255,0.14); color: #4d7fd6; }
   .pill-confirmed { background: rgba(61,220,132,0.1);  color: var(--green); }
   .pill-expired   { background: rgba(102,102,102,0.1); color: var(--muted); }
   .pill-deleted   { background: rgba(255,77,109,0.08); color: var(--accent); }
@@ -543,7 +545,11 @@
     </div>
     <div class="stat">
       <div class="stat-value yellow" id="stat-pending"></div>
-      <div class="stat-label">Pending</div>
+      <div class="stat-label">Not opened</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-opened"></div>
+      <div class="stat-label">Opened</div>
     </div>
     <div class="stat">
       <div class="stat-value" id="stat-users"></div>
@@ -562,9 +568,9 @@
     </div>
     <select class="filter-select" id="filter-status" onchange="applyFilters()">
       <option value="">All statuses</option>
-      <option value="pending">Pending</option>
+      <option value="sent">Not opened</option>
+      <option value="opened">Opened</option>
       <option value="confirmed">Confirmed</option>
-      <option value="expired">Expired</option>
       <option value="deleted">Deleted</option>
     </select>
     <select class="filter-select" id="filter-sort" onchange="applyFilters()">
@@ -580,20 +586,17 @@
       <thead>
         <tr>
           <th>Creator</th>
-          <th>Her Name</th>
-          <th>Slug</th>
+          <th>Invited</th>
+          <th>Link</th>
           <th>Status</th>
-          <th>Venues</th>
+          <th>Chosen place</th>
           <th>Created</th>
-          <th>Expires</th>
-          <th>Notes</th>
-          <th>Cost</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody id="table-body">
         <tr class="state-row">
-          <td colspan="10">
+          <td colspan="7">
             <div class="spinner"></div>
             Loading…
           </td>
@@ -686,6 +689,7 @@ async function loadData() {
   const { data, error } = await sb
     .from('date_pages')
     .select('*')
+    .not('is_preview', 'is', true) // previews are not real links
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -698,10 +702,16 @@ async function loadData() {
   applyFilters();
 }
 
+function stageOf(r) {
+  if (r.status === 'confirmed') return 'confirmed';
+  return r.viewed_at ? 'opened' : 'sent';
+}
+
 function updateStats() {
   const active   = allRows.filter(r => !r.deleted_at);
   const confirmed = active.filter(r => r.status === 'confirmed');
-  const pending   = active.filter(r => r.status === 'pending');
+  const pending   = active.filter(r => stageOf(r) === 'sent');
+  document.getElementById('stat-opened').textContent = active.filter(r => stageOf(r) === 'opened').length;
   const deleted   = allRows.filter(r => r.deleted_at);
   const creators  = new Set(allRows.map(r => r.creator_id).filter(Boolean));
 
@@ -725,10 +735,10 @@ function applyFilters() {
     if (status === 'deleted'  && !r.deleted_at) return false;
     if (status === 'expired'  && (r.deleted_at || !r.expires_at || new Date(r.expires_at) > now)) return false;
     if (status === 'confirmed' && r.status !== 'confirmed') return false;
-    if (status === 'pending'  && r.status !== 'pending') return false;
+    if ((status === 'sent' || status === 'opened') && (r.deleted_at || stageOf(r) !== status)) return false;
 
     if (q) {
-      const hay = [r.guest_name, r.slug, r.guest_email, r.creator_id, r.selected_venue].join(' ').toLowerCase();
+      const hay = [r.guest_name, r.creator_email, r.notify_email, r.slug, r.guest_email, r.creator_id, r.selected_venue].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -763,21 +773,22 @@ function renderTable(rows) {
   const now = new Date();
 
   if (!rows.length) {
-    tbody.innerHTML = `<tr class="state-row"><td colspan="10">No rows found</td></tr>`;
+    tbody.innerHTML = `<tr class="state-row"><td colspan="7">No rows found</td></tr>`;
     return;
   }
 
   tbody.innerHTML = rows.map(r => {
     const expired  = r.expires_at && new Date(r.expires_at) < now;
     const deleted  = !!r.deleted_at;
-    const status   = deleted ? 'deleted' : expired ? 'expired' : (r.status || 'pending');
+    const status   = deleted ? 'deleted' : expired ? 'expired' : stageOf(r);
     const pill     = `<span class="pill pill-${status}">${status}</span>`;
     const venueCount = Array.isArray(r.venues) ? r.venues.length : (r.venues ? JSON.parse(r.venues || '[]').length : 0);
     const created  = r.created_at ? fmtDate(r.created_at) : 'Not set';
     const expires  = r.expires_at ? fmtDate(r.expires_at) : 'Not set';
     const cost     = r.estimated_cost != null ? `${r.currency || '$'}${Number(r.estimated_cost).toFixed(2)}` : 'Not set';
     const notes    = r.notes ? truncate(r.notes, 30) : '<span style="color:var(--muted)"></span>';
-    const initials = (r.guest_name || '?').charAt(0).toUpperCase();
+    const creator  = r.creator_email || r.notify_email || 'No email';
+    const initials = creator.charAt(0).toUpperCase();
 
     return `
     <tr class="${deleted ? 'deleted' : ''}" id="row-${r.id}">
@@ -785,7 +796,7 @@ function renderTable(rows) {
         <div class="user-cell">
           <div class="avatar">${initials}</div>
           <div>
-            <div class="user-email">${esc(r.creator_email || r.creator_id?.slice(0,8) || 'anon')}</div>
+            <div class="user-email">${esc(creator)}</div>
           </div>
         </div>
       </td>
@@ -794,9 +805,6 @@ function renderTable(rows) {
       <td>${pill}</td>
       <td style="font-size:12px;max-width:180px;white-space:normal">${r.selected_venue ? esc(getVenueName(r.selected_venue)) : '<span style="color:var(--muted)"></span>'}</td>
       <td class="mono" style="color:var(--muted);font-size:11px">${created}</td>
-      <td class="mono" style="color:${expired ? 'var(--accent)' : 'var(--muted)'};font-size:11px">${expires}</td>
-      <td class="wrap" style="font-size:12px;color:var(--muted)">${notes}</td>
-      <td class="mono" style="font-size:12px">${cost}</td>
       <td>
         <div class="actions-cell">
           <button class="action-btn" title="Expand" onclick="toggleDetail('${r.id}')">⊕</button>
@@ -810,7 +818,7 @@ function renderTable(rows) {
       </td>
     </tr>
     <tr class="detail-row" id="detail-${r.id}" style="display:none">
-      <td colspan="10">
+      <td colspan="7">
         <div class="detail-inner">
           <div class="detail-section">
             <h4>Page Info</h4>
@@ -825,7 +833,7 @@ function renderTable(rows) {
           <div class="detail-section">
             <h4>Guest Info</h4>
             <div class="detail-kv">
-              <div class="kv-row"><span class="kv-key">Her name</span><span class="kv-val">${esc(r.guest_name || 'Not set')}</span></div>
+              <div class="kv-row"><span class="kv-key">Invited</span><span class="kv-val">${esc(r.guest_name || 'Not set')}</span></div>
               <div class="kv-row"><span class="kv-key">Guest email</span><span class="kv-val">${esc(r.guest_email || 'Not set')}</span></div>
               <div class="kv-row"><span class="kv-key">Confirmed venue</span><span class="kv-val">${esc(getVenueName(r.selected_venue))}</span></div>
               <div class="kv-row"><span class="kv-key">Confirmed time</span><span class="kv-val">${esc(getSlotLabel(r.selected_slot))}</span></div>
