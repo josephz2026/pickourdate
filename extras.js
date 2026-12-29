@@ -18,22 +18,6 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
     'button:not(.scene):active{transform:scale(.96)}' +
     '.tag-pill.active{background:#fff!important;color:#12121c!important}' +
     '.preview-close,.stub button{background:#12121c!important}' +
-    '.env-stage{position:fixed;inset:0;z-index:1500;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px 0}' +
-    '.scene{display:block;flex:none;position:relative;width:100%;max-width:330px;aspect-ratio:10/7;margin:0;padding:0;border:0;background:none;cursor:pointer;perspective:900px}' +
-    '.scene>*{position:absolute;display:block}' +
-    '.back{inset:0;background:#5e0f26;border-radius:10px;box-shadow:0 26px 40px rgba(0,0,0,.2)}' +
-    '.letter{left:6%;right:6%;top:6%;bottom:6%;background:#12121c;border-radius:10px;z-index:1;transition:transform .4s cubic-bezier(.4,0,.2,1) .12s}' +
-    '.pocket{inset:0;z-index:2;border-radius:10px;background:linear-gradient(#86203c,#741731);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}' +
-    '.flap{left:0;right:0;top:0;height:62%;z-index:3;background:linear-gradient(#5e0f26,#86203c);clip-path:polygon(0 0,100% 0,54% 96%,50% 100%,46% 96%);transform-origin:top;transition:transform .28s,z-index 0s .14s}' +
-    '.seal{z-index:4;width:70px;height:70px;left:calc(50% - 35px);top:calc(62% - 39px);border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:#c9a15a;box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 0 0 7px rgba(0,0,0,.12),inset 2px 3px 8px 8px rgba(0,0,0,.12);font:30px/70px Fraunces,serif;color:#fff;text-align:center;transition:opacity .2s;animation:beat 1.1s ease-in-out infinite}' +
-    '.seal::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #c9a15a;animation:ring 1.1s ease-out infinite}' +
-    '@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}' +
-    '@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}' +
-    '.to{z-index:2;left:0;right:0;bottom:8%;text-align:center;color:#fbe9e4;font:italic 400 24px Fraunces,serif}' +
-    '.env-hint{margin-top:30px;color:#741731;font:600 15px "Plus Jakarta Sans",sans-serif}' +
-    '.open .flap{transform:rotateX(180deg);z-index:0}.open .seal{opacity:0;animation:none}.open .seal::before{animation:none}.open .letter{transform:translateY(-70%)}' +
-    '.env-page{position:fixed;left:0;top:0;z-index:1600;overflow:hidden;transform-origin:0 0;pointer-events:none}' +
-    '.env-page *{animation:none!important;transition:none!important}' +
     '@keyframes flipin{from{opacity:0;transform:perspective(900px) rotateY(-80deg)}}' +
     '.venue-card{animation:flipin .6s ease backwards}.venue-card:nth-child(2){animation-delay:.3s}.venue-card:nth-child(3){animation-delay:.6s}.venue-card:nth-child(4){animation-delay:.9s}' +
     '.stub{margin:16px 0;padding:18px;border-radius:14px;background:#f3ead9;color:#222;text-align:center;border-top:6px solid}' +
@@ -46,49 +30,174 @@ function vibeColor(v) { return (VIBES[v] || {}).color || '#e9ddff'; }
   document.head.appendChild(s);
 })();
 
+var GRAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E";
+
+(function () {
+  var g = 'url("' + GRAIN + '"),';
+  var s = document.createElement('style');
+  s.textContent = [
+    '.env-stage{position:fixed;inset:0;z-index:1500;background:#fff;overflow:hidden;text-align:center}',
+    '.env-stage .layer{position:absolute;box-sizing:border-box}',
+    '.env-back{z-index:1;border-radius:8px;background:' + g + '#5c1128;box-shadow:0 28px 45px rgba(42,0,16,.2)}',
+    '.env-flap{z-index:6;transform-origin:50% 0;filter:drop-shadow(0 4px 5px rgba(42,0,16,.33))}',
+    '.env-stage svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;fill:none;stroke:rgba(255,217,208,.22)}',
+    '.env-pocket{z-index:4;pointer-events:none;filter:drop-shadow(0 -2px 3px rgba(0,0,0,.25))}',
+    '.env-pocket i{position:absolute;inset:0;border-radius:8px}',
+    '.env-pocket .l{background:' + g + 'linear-gradient(90deg,#96405a,#88304a);-webkit-clip-path:polygon(0 0,52% 56%,0 100%);clip-path:polygon(0 0,52% 56%,0 100%)}',
+    '.env-pocket .r{background:' + g + 'linear-gradient(270deg,#8d2d48,#83283f);-webkit-clip-path:polygon(100% 0,100% 100%,48% 56%);clip-path:polygon(100% 0,100% 100%,48% 56%)}',
+    '.env-pocket .b{background:' + g + 'linear-gradient(#86304a,#74203b);-webkit-clip-path:polygon(0 100%,50% 46%,100% 100%);clip-path:polygon(0 100%,50% 46%,100% 100%)}',
+    '.env-to{z-index:5;color:#f3dcc8;font:italic 600 24px Fraunces,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}',
+    '.env-card{z-index:3;overflow:hidden;border-radius:18px;background:#12121c;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
+    '.env-card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none}',
+    '.env-inner{position:absolute;left:50%;top:0;transform-origin:50% 0}',
+    '.env-inner *{animation:none!important;transition:none!important}',
+    '.env-inner .fade-up{opacity:1!important}',
+    '.env-seal{z-index:7;width:68px;height:68px;padding:0;border:0;background:none;cursor:pointer;animation:beat 1.2s ease-in-out infinite}',
+    '.env-seal span{position:absolute;inset:0;border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:radial-gradient(circle at 35% 30%,#e3c48a,#b98e4c);box-shadow:inset 0 0 0 7px rgba(0,0,0,.07),0 4px 8px rgba(0,0,0,.33);font:28px/68px Fraunces,serif;color:#fff8e8}',
+    '.env-seal .h{opacity:0}',
+    '.env-seal .a{-webkit-clip-path:polygon(0 0,54% 0,44% 35%,57% 58%,47% 100%,0 100%);clip-path:polygon(0 0,54% 0,44% 35%,57% 58%,47% 100%,0 100%)}',
+    '.env-seal .b{-webkit-clip-path:polygon(54% 0,100% 0,100% 100%,47% 100%,57% 58%,44% 35%);clip-path:polygon(54% 0,100% 0,100% 100%,47% 100%,57% 58%,44% 35%)}',
+    '.env-hint{position:absolute;left:0;width:100%;margin:0;color:#741731;font:600 14px "Plus Jakarta Sans",sans-serif}',
+    '@keyframes beat{15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.08)}}',
+    // invitation stationery: gold bezel on every step, gold and ivory greeting
+    '.card,.venue-card,.slot,.stub{position:relative}',
+    '#date-page.card::after,#datecard-page.card::after,body .venue-card::after,body .slot::after,.stub::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none;z-index:4}',
+    '#date-inner .date-label{color:#b89c70!important}',
+    '#date-inner .date-hero{color:#FDF9EF!important}',
+    '#date-inner .date-hero .name{color:#E6BD9C!important}',
+    '#date-inner .date-note{color:#FDF9EF!important;font-style:italic}'
+  ].join('');
+  document.head.appendChild(s);
+  if (/\/(confirm|datecard)/.test(location.pathname)) {
+    var c = document.createElement('style');
+    c.textContent = '.card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none}';
+    document.head.appendChild(c);
+  }
+})();
+
 function showEnvelope(box, name) {
   var who = String(name || 'you');
   who = who.charAt(0).toUpperCase() + who.slice(1);
+  var real = box.closest('.card') || box;
   var stage = document.createElement('div');
   stage.className = 'env-stage';
-  stage.innerHTML = '<button type="button" class="scene"><span class="back"></span><span class="letter"></span><span class="pocket"></span><span class="to"></span><span class="flap"></span><span class="seal">♥</span></button><p class="env-hint">Tap the heart 👆</p>';
-  var b = stage.querySelector('.scene'), hint = stage.querySelector('.env-hint');
-  b.querySelector('.to').textContent = 'for ' + who;
-  b.setAttribute('aria-label', 'Open your invitation, ' + who);
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var W = Math.min(360, vw - 40), H = Math.round(W * 0.62), x = (vw - W) / 2, y = Math.round(Math.max(H, (vh - H) / 2));
+  function add(tag, cls, l, t, w, h, html) {
+    var e = document.createElement(tag);
+    e.className = 'layer ' + cls;
+    e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + h + 'px';
+    e.innerHTML = html || '';
+    stage.appendChild(e);
+    return e;
+  }
+  var back = add('div', 'env-back', x, y, W, H);
+  var cw = W - 24, ch = H - 16, cx = x + 12, cy = y + 8;
+  var card = add('div', 'env-card', cx, cy, cw, ch);
+  var pocket = add('div', 'env-pocket', x, y, W, H, '<i class="l"></i><i class="r"></i><i class="b"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 100L50 46L100 100"/></svg>');
+  var fh = Math.round(H * 0.6), mid = W / 2;
+  var shape = 'M0 9Q0 0 9 0H' + (W - 9) + 'Q' + W + ' 0 ' + W + ' 9L' + (mid + 18) + ' ' + (fh - 11) + 'Q' + mid + ' ' + (fh + 3) + ' ' + (mid - 18) + ' ' + (fh - 11) + 'Z';
+  var flap = add('div', 'env-flap', x, y, W, fh, '<svg viewBox="0 0 ' + W + ' ' + fh + '"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a03d59"/><stop offset="1" stop-color="#711630"/></linearGradient><pattern id="gr" width="120" height="120" patternUnits="userSpaceOnUse"><image width="120" height="120" href="' + GRAIN.replace(/'/g, '%27') + '"/></pattern></defs><path d="' + shape + '" style="fill:url(#fg)"/><path d="' + shape + '" style="fill:url(#gr)"/></svg>');
+  var to = add('div', 'env-to', x + 12, y + H - 42, W - 24, 32);
+  to.textContent = 'for ' + who;
+  // "scene" keeps the site button style off the seal
+  var seal = add('button', 'env-seal scene', vw / 2 - 34, y + H * 0.6 - 38, 68, 68, '<span class="w">♥</span><span class="h a">♥</span><span class="h b">♥</span>');
+  seal.type = 'button';
+  seal.setAttribute('aria-label', 'Open your invitation, ' + who);
+  var hint = add('p', 'env-hint', 0, y + H + 26, vw, 20);
+  hint.textContent = 'Tap the seal';
   document.body.appendChild(stage);
   var overflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
-  function finish(page) {
+
+  // a copy of the real greeting rides inside the card
+  var at = box.getBoundingClientRect();
+  var inner = box.cloneNode(true);
+  inner.classList.add('env-inner');
+  inner.style.width = at.width + 'px';
+  inner.style.margin = '0';
+  card.appendChild(inner);
+  var go = inner.querySelector('button');
+  var textH = go ? go.offsetTop : inner.offsetHeight;
+  var scale = Math.min(1, cw / at.width, (ch - 24) / textH);
+  var small = 'translateX(-50%) translateY(' + (ch - textH * scale) / 2 + 'px) scale(' + scale + ')';
+  inner.style.transform = small;
+  if (go) { go.classList.remove('fade-up'); go.style.opacity = '0'; go.tabIndex = -1; }
+
+  function finish() {
     stage.remove();
-    if (page) page.remove();
     document.body.style.overflow = overflow;
   }
-  b.onclick = function () {
-    b.disabled = true;
-    b.classList.add('open');
+  function move(el, frames, delay, duration, easing) {
+    return el.animate(frames, { delay: delay, duration: duration, easing: easing || 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  }
+  seal.onclick = function () {
+    seal.onclick = null;
+    seal.style.animation = 'none';
     hint.style.visibility = 'hidden';
+    if (!seal.animate) return finish();
+    var p = seal.children;
+    p[0].style.display = 'none';
+    p[1].style.opacity = p[2].style.opacity = '1';
+    move(p[1], [{ transform: 'none', opacity: 1 }, { transform: 'translate(-16px,8px) rotate(-18deg)', opacity: 0 }], 0, 190);
+    move(p[2], [{ transform: 'none', opacity: 1 }, { transform: 'translate(16px,8px) rotate(18deg)', opacity: 0 }], 0, 190);
+    move(flap, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(-1)' }], 70, 250);
+    setTimeout(function () { flap.style.zIndex = 2; }, 195);
+    var rise = ch + 16;
+    move(card, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + -rise + 'px)' }], 320, 410);
+    [back, pocket, flap, to].forEach(function (e) {
+      var start = e === flap ? 'scaleY(-1)' : 'translateY(0)';
+      var end = e === flap ? 'translateY(110px) scaleY(-1)' : 'translateY(110px)';
+      move(e, [{ transform: start, opacity: 1 }, { transform: end, opacity: 0 }], 740, 240, 'ease-in');
+    });
+    var end = real.getBoundingClientRect(), now = box.getBoundingClientRect();
+    card.style.background = getComputedStyle(real).background;
+    var radius = getComputedStyle(real).borderRadius;
+    move(stage, [{ backgroundColor: '#fff' }, { backgroundColor: getComputedStyle(document.body).backgroundColor }], 850, 370);
+    move(card, [
+      { left: cx + 'px', top: cy + 'px', width: cw + 'px', height: ch + 'px', transform: 'translateY(' + -rise + 'px)', borderRadius: '18px' },
+      { left: end.left + 'px', top: end.top + 'px', width: end.width + 'px', height: end.height + 'px', transform: 'translateY(0)', borderRadius: radius }
+    ], 850, 370);
+    move(inner, [{ transform: small }, { transform: 'translateX(-50%) translateY(' + (now.top - end.top) + 'px) scale(1)' }], 850, 370);
+    if (go) move(go, [{ opacity: 0 }, { opacity: 1 }], 1050, 180);
     setTimeout(function () {
-      // a copy of the real page grows out of the letter, then the real one takes its place
-      var card = box.closest('.card') || box;
-      var at = card.getBoundingClientRect(), from = b.querySelector('.letter').getBoundingClientRect();
-      var page = document.createElement('div');
-      page.className = 'env-page';
-      var w = window.innerWidth, h = window.innerHeight, k = from.width / w;
-      page.style.width = w + 'px';
-      page.style.height = h + 'px';
-      page.style.background = getComputedStyle(document.body).backgroundColor;
-      var copy = card.cloneNode(true);
-      copy.style.cssText += ';position:absolute;margin:0;box-sizing:border-box;left:' + at.left + 'px;top:' + at.top + 'px;width:' + at.width + 'px;height:' + at.height + 'px';
-      page.appendChild(copy);
-      document.body.appendChild(page);
-      if (!page.animate) return finish(page);
-      page.animate([
-        { transform: 'translate(' + from.left + 'px,' + from.top + 'px) scale(' + k + ')', clipPath: 'inset(0 0 ' + Math.max(0, h - from.height / k) + 'px 0 round ' + 10 / k + 'px)' },
-        { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0 0 0px 0 round 0px)' }
-      ], { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' }).onfinish = function () { finish(page); };
-    }, 480);
+      move(stage, [{ opacity: 1 }, { opacity: 0 }], 0, 140).onfinish = finish;
+    }, 1240);
   };
 }
+
+// Slide up between the steps of an invite
+function slideTo(url) {
+  try { sessionStorage.setItem('slide', '1'); } catch (e) {}
+  var parts = Array.from(document.body.children).filter(function (c) { return c.tagName !== 'SCRIPT'; });
+  if (!document.body.animate) { window.location.href = url; return; }
+  parts.forEach(function (c) {
+    c.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-35vh)', opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+  });
+  setTimeout(function () { window.location.href = url; }, 240);
+}
+function slideBack() { history.back(); }
+
+(function () {
+  var arriving = false;
+  try { arriving = sessionStorage.getItem('slide') === '1'; sessionStorage.removeItem('slide'); } catch (e) {}
+  // coming back with the browser button: undo the exit animation
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && document.getAnimations) document.getAnimations().forEach(function (a) { a.cancel(); });
+  });
+  if (!arriving || !document.documentElement.animate) return;
+  var hide = document.createElement('style');
+  hide.textContent = 'body>*{visibility:hidden}';
+  document.head.appendChild(hide);
+  var started = Date.now();
+  document.addEventListener('DOMContentLoaded', function wait() {
+    if (!document.querySelector('.venue-card,.slot,.summary,.date-hero') && Date.now() - started < 2000) return setTimeout(wait, 40);
+    hide.remove();
+    Array.from(document.body.children).forEach(function (c) {
+      if (c.tagName !== 'SCRIPT') c.animate([{ transform: 'translateY(45vh)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+    });
+  });
+})();
 
 function slotTime(slot) {
   var d = new Date((slot.date || '') + ', ' + new Date().getFullYear());

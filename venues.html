@@ -331,9 +331,9 @@
     function goNext() {
       const mode = localStorage.getItem('dateMode');
       if (mode === 'preset') {
-        window.location.href = 'confirm.html';
+        slideTo('confirm.html');
       } else {
-        window.location.href = 'timepicker.html';
+        slideTo('timepicker.html');
       }
     }
 

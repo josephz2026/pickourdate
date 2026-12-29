@@ -304,7 +304,7 @@
           senderLine +
           '<h1 class="date-hero fade-up">Hey, <span class="name">' + page.guest_name + '.</span></h1>' +
           note +
-          '<button class="ghost-btn fade-up" onclick="window.location.href=\'venues.html\'">See the options</button>' +
+          '<button class="ghost-btn fade-up" onclick="slideTo(\'venues.html\')">See the options</button>' +
           '<p class="card-footer" style="margin-top:36px">pickourdate.co</p>';
 
         showEnvelope(document.getElementById('date-inner'), page.guest_name, ((page.venues || [])[0] || {}).vibe);

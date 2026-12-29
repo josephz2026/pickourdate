@@ -305,7 +305,7 @@
     async function checkPreview() {
       if (!slug) return;
       if (slug === 'demo') {
-        document.getElementById('confirm-btn').onclick = () => { sessionStorage.setItem('demoDone', '1'); window.location.href = '/demo'; };
+        document.getElementById('confirm-btn').onclick = () => { sessionStorage.setItem('demoDone', '1'); slideTo('/demo'); };
         document.getElementById('guest-email').closest('.email-section').style.display = 'none';
         return;
       }
@@ -384,7 +384,7 @@
             });
           }
         }
-        window.location.href = `/${slug}`;
+        slideTo(`/${slug}`);
       } catch (err) {
         console.error(err);
         btn.disabled = false;
