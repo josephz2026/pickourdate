@@ -25,7 +25,7 @@ async function supabaseRequest(endpoint, options = {}) {
 
 const DEMO_PAGE = { slug: 'demo', guest_name: 'Sara', sender_name: 'Joe', personal_note: 'Thought you should have a say in this one.', is_preview: true, status: 'pending', viewed_at: 'demo',
   venues: [['Candlelit dinner','Dinner'],['Rooftop drinks','Rooftop'],['Coffee and a walk','Coffee']].map(v => ({ name: v[0], tag: v[1], address: 'New York, NY', rating: 4.7, reviews: '500+' })),
-  time_slots: [{ day: 'Friday', date: 'January 8', time: '7:00 PM' }] };
+  time_slots: [{ day: 'Friday', date: 'January 8', time: '7:00 PM' }, { day: 'Saturday', date: 'January 9', time: '8:00 PM' }, { day: 'Sunday', date: 'January 10', time: '3:00 PM' }] };
 
 async function getDatePage(slug) {
   if (slug === 'demo') {

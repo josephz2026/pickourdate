@@ -48,7 +48,7 @@ var GRAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     '.env-pocket .b{background:' + g + 'linear-gradient(#86304a,#74203b);-webkit-clip-path:polygon(0 100%,50% 46%,100% 100%);clip-path:polygon(0 100%,50% 46%,100% 100%)}',
     '.env-to{z-index:5;color:#f3dcc8;font:italic 600 24px Fraunces,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}',
     '.env-card{z-index:3;overflow:hidden;border-radius:18px;background:#12121c;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
-    '.env-card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none}',
+    '.env-card::after{content:"";position:absolute;inset:5px;border:1px solid rgba(216,188,140,.35);border-radius:inherit;pointer-events:none}',
     '.env-inner{position:absolute;left:50%;top:0;transform-origin:50% 0}',
     '.env-inner *{animation:none!important;transition:none!important}',
     '.env-inner .fade-up{opacity:1!important}',
@@ -61,7 +61,8 @@ var GRAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     '@keyframes beat{15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.08)}}',
     // invitation stationery: gold bezel on every step, gold and ivory greeting
     '.card,.venue-card,.slot,.stub{position:relative}',
-    '#date-page.card::after,#datecard-page.card::after,body .venue-card::after,body .slot::after,.stub::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none;z-index:4}',
+    '#date-page.card::after,#datecard-page.card::after,body .venue-card::after,body .slot::after,.stub::after{content:"";position:absolute;inset:5px;border:1px solid rgba(216,188,140,.35);border-radius:inherit;pointer-events:none;z-index:4}',
+    '.step-back{display:block;margin:14px auto 0;padding:10px 16px;background:none;border:0;cursor:pointer;color:#6d665e;font:500 14px "Plus Jakarta Sans",sans-serif;text-decoration:underline}',
     '#date-inner .date-label{color:#b89c70!important}',
     '#date-inner .date-hero{color:#FDF9EF!important}',
     '#date-inner .date-hero .name{color:#E6BD9C!important}',
@@ -70,7 +71,7 @@ var GRAIN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   document.head.appendChild(s);
   if (/\/(confirm|datecard)/.test(location.pathname)) {
     var c = document.createElement('style');
-    c.textContent = '.card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(216,188,140,.35);border-radius:18px;pointer-events:none}';
+    c.textContent = '.card::after{content:"";position:absolute;inset:5px;border:1px solid rgba(216,188,140,.35);border-radius:inherit;pointer-events:none}';
     document.head.appendChild(c);
   }
 })();
@@ -172,9 +173,9 @@ function slideTo(url) {
   var parts = Array.from(document.body.children).filter(function (c) { return c.tagName !== 'SCRIPT'; });
   if (!document.body.animate) { window.location.href = url; return; }
   parts.forEach(function (c) {
-    c.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-35vh)', opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    c.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-35vh)', opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
   });
-  setTimeout(function () { window.location.href = url; }, 240);
+  setTimeout(function () { window.location.href = url; }, 380);
 }
 function slideBack() { history.back(); }
 
@@ -194,7 +195,7 @@ function slideBack() { history.back(); }
     if (!document.querySelector('.venue-card,.slot,.summary,.date-hero') && Date.now() - started < 2000) return setTimeout(wait, 40);
     hide.remove();
     Array.from(document.body.children).forEach(function (c) {
-      if (c.tagName !== 'SCRIPT') c.animate([{ transform: 'translateY(45vh)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+      if (c.tagName !== 'SCRIPT') c.animate([{ transform: 'translateY(45vh)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
     });
   });
 })();
@@ -241,5 +242,7 @@ function addTicket(parent, venue, slot) {
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'our-date.png'; a.click();
     });
   };
-  parent.prepend(el);
+  var summary = parent.querySelector('.summary');
+  if (summary) summary.parentElement.insertBefore(el, summary);
+  else parent.appendChild(el);
 }
